@@ -5,7 +5,8 @@
   "client": [
     "WindowMixin",
     "MinecraftClientMixin",
-    "InGameHudMixin"
+    "InGameHudMixin",
+    "ToastManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 0
