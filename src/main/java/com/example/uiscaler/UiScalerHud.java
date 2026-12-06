@@ -1,5 +1,6 @@
 package com.example.uiscaler;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 
 public final class UiScalerHud {
@@ -7,12 +8,27 @@ public final class UiScalerHud {
 
     private UiScalerHud() {}
 
-    /** Antes da vida/fome/XP: desloca essas barras para cima conforme o tamanho da hotbar. */
+    /**
+     * Antes da vida/fome/XP:
+     * - compensa a escala extra do inventario (para as barras nao ficarem gigantes);
+     * - sobe as barras conforme o tamanho da hotbar.
+     */
     public static void begin(DrawContext context) {
-        float s = (float) (UiScalerConfig.INSTANCE.hotbarScale / UiScalerState.appliedRatio);
-        float dy = 22.0f * (s - 1.0f);
+        MinecraftClient mc = MinecraftClient.getInstance();
+        float r = (float) UiScalerState.appliedRatio;
+        if (r <= 0.0f) r = 1.0f;
+
+        float hotbar = UiScalerConfig.INSTANCE.hotbarScale;
+        float dy = 22.0f * (hotbar - 1.0f) / r;
+
+        float cx = mc.getWindow().getScaledWidth() / 2.0f;
+        float by = mc.getWindow().getScaledHeight();
+
         context.getMatrices().pushMatrix();
+        context.getMatrices().translate(cx, by);
         context.getMatrices().translate(0.0f, -dy);
+        context.getMatrices().scale(1.0f / r, 1.0f / r);
+        context.getMatrices().translate(-cx, -by);
         pushed = true;
     }
 
