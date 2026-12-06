@@ -9,6 +9,12 @@ import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 public final class UiScalerState {
     /** Razao realmente aplicada ao fator de escala da GUI (depois de limites). */
     public static double appliedRatio = 1.0;
+    /** Escala normal (sem o ajuste do inventario). */
+    public static int baseScale = 1;
+    /** True enquanto a HUD esta sendo desenhada com a compensacao ativa. */
+    public static boolean hudOverride = false;
+    public static boolean hudMatrixPushed = false;
+
     private static double lastDesired = 1.0;
 
     private UiScalerState() {}
