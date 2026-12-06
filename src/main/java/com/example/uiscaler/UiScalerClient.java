@@ -23,6 +23,18 @@ public class UiScalerClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR,
             Identifier.of("uiscaler", "status_end"),
             (context, tickCounter) -> UiScalerHud.end(context));
+                HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+            Identifier.of("uiscaler", "chat_begin"),
+            (context, tickCounter) -> UiScalerHud.chatBegin(context));
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
+            Identifier.of("uiscaler", "chat_end"),
+            (context, tickCounter) -> UiScalerHud.chatEnd(context));
+        HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD,
+            Identifier.of("uiscaler", "score_begin"),
+            (context, tickCounter) -> UiScalerHud.scoreBegin(context));
+        HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD,
+            Identifier.of("uiscaler", "score_end"),
+            (context, tickCounter) -> UiScalerHud.scoreEnd(context));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(literal("uiscaler")
