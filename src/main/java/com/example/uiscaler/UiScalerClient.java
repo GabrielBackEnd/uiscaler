@@ -49,6 +49,15 @@ public class UiScalerClient implements ClientModInitializer {
                             ctx.getSource().sendFeedback(Text.literal("Inventario: " + v + "x"));
                             return 1;
                         })))
+                .then(literal("tooltip")
+                    .then(argument("valor", FloatArgumentType.floatArg(0.25f, 2.0f))
+                        .executes(ctx -> {
+                            float v = FloatArgumentType.getFloat(ctx, "valor");
+                            UiScalerConfig.INSTANCE.tooltipScale = v;
+                            UiScalerConfig.save();
+                            ctx.getSource().sendFeedback(Text.literal("Tooltip nos menus: " + v + "x"));
+                            return 1;
+                        })))
                 .then(literal("allcontainers")
                     .then(argument("ativo", BoolArgumentType.bool())
                         .executes(ctx -> {
@@ -62,6 +71,7 @@ public class UiScalerClient implements ClientModInitializer {
                     .executes(ctx -> {
                         UiScalerConfig.INSTANCE.hotbarScale = 1.0f;
                         UiScalerConfig.INSTANCE.inventoryScale = 1.0f;
+                        UiScalerConfig.INSTANCE.tooltipScale = 1.0f;
                         UiScalerConfig.save();
                         ctx.getSource().sendFeedback(Text.literal("Tamanhos resetados."));
                         return 1;
