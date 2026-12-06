@@ -13,10 +13,31 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
+    /** Com o inventario aberto, desenha a HUD inteira de volta no tamanho normal. */
+    @Inject(method = "render", at = @At("HEAD"), require = 0)
+    private void uiscaler$hudBegin(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        double r = UiScalerState.appliedRatio;
+        if (r > 0.0 && Math.abs(r - 1.0) > 1e-6) {
+            float inv = (float) (1.0 / r);
+            context.getMatrices().pushMatrix();
+            context.getMatrices().scale(inv, inv);
+            UiScalerState.hudOverride = true;
+            UiScalerState.hudMatrixPushed = true;
+        }
+    }
+
+    @Inject(method = "render", at = @At("RETURN"), require = 0)
+    private void uiscaler$hudEnd(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        if (UiScalerState.hudMatrixPushed) {
+            context.getMatrices().popMatrix();
+            UiScalerState.hudMatrixPushed = false;
+            UiScalerState.hudOverride = false;
+        }
+    }
+
     @Inject(method = "renderHotbar", at = @At("HEAD"))
     private void uiscaler$hotbarBegin(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
-        // Divide por appliedRatio para compensar a escala do inventario quando ele esta aberto.
-        float s = (float) (UiScalerConfig.INSTANCE.hotbarScale / UiScalerState.appliedRatio);
+        float s = UiScalerConfig.INSTANCE.hotbarScale;
         MinecraftClient mc = MinecraftClient.getInstance();
         float cx = mc.getWindow().getScaledWidth() / 2.0f;
         float by = mc.getWindow().getScaledHeight();
