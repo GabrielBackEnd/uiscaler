@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "uiscaler",
+  "version": "${version}",
+  "name": "UI Scaler (Hotbar & Inventory)",
+  "description": "Ajusta separadamente o tamanho da hotbar e do inventario, sem mexer no resto da interface.",
+  "authors": ["voce"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.uiscaler.UiScalerClient"]
+  },
+  "mixins": [
+    { "config": "uiscaler.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

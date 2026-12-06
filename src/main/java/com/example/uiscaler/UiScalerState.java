@@ -1,0 +1,34 @@
+package com.example.uiscaler;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+
+public final class UiScalerState {
+    /** Razao realmente aplicada ao fator de escala da GUI (depois de limites). */
+    public static double appliedRatio = 1.0;
+    private static double lastDesired = 1.0;
+
+    private UiScalerState() {}
+
+    public static boolean isTarget(Screen screen) {
+        if (screen instanceof InventoryScreen || screen instanceof CreativeInventoryScreen) return true;
+        return UiScalerConfig.INSTANCE.affectAllContainers && screen instanceof HandledScreen<?>;
+    }
+
+    public static double desiredInventoryFactor() {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        return isTarget(mc.currentScreen) ? UiScalerConfig.INSTANCE.inventoryScale : 1.0;
+    }
+
+    /** Recalcula a escala da janela quando abre/fecha uma tela alvo. */
+    public static void refresh(MinecraftClient mc) {
+        double desired = desiredInventoryFactor();
+        if (Math.abs(desired - lastDesired) > 1e-6) {
+            lastDesired = desired;
+            mc.onResolutionChanged();
+        }
+    }
+}
