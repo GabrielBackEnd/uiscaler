@@ -25,10 +25,11 @@ public abstract class WindowMixin {
         cir.setReturnValue(result);
     }
 
-    /** Durante a HUD, informa a largura da tela como se a escala fosse a normal. */
     @Inject(method = "getScaledWidth", at = @At("RETURN"), cancellable = true, require = 0)
     private void uiscaler$hudWidth(CallbackInfoReturnable<Integer> cir) {
-        if (UiScalerState.hudOverride && UiScalerState.baseScale > 0) {
+        if (UiScalerState.tooltipActive) {
+            cir.setReturnValue(UiScalerState.tooltipW);
+        } else if (UiScalerState.hudOverride && UiScalerState.baseScale > 0) {
             int fb = ((Window) (Object) this).getFramebufferWidth();
             cir.setReturnValue((int) Math.ceil(fb / (double) UiScalerState.baseScale));
         }
@@ -36,7 +37,9 @@ public abstract class WindowMixin {
 
     @Inject(method = "getScaledHeight", at = @At("RETURN"), cancellable = true, require = 0)
     private void uiscaler$hudHeight(CallbackInfoReturnable<Integer> cir) {
-        if (UiScalerState.hudOverride && UiScalerState.baseScale > 0) {
+        if (UiScalerState.tooltipActive) {
+            cir.setReturnValue(UiScalerState.tooltipH);
+        } else if (UiScalerState.hudOverride && UiScalerState.baseScale > 0) {
             int fb = ((Window) (Object) this).getFramebufferHeight();
             cir.setReturnValue((int) Math.ceil(fb / (double) UiScalerState.baseScale));
         }
