@@ -4,7 +4,10 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
@@ -13,6 +16,13 @@ public class UiScalerClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         UiScalerConfig.load();
+
+        HudElementRegistry.attachElementBefore(VanillaHudElements.ARMOR_BAR,
+            Identifier.of("uiscaler", "status_begin"),
+            (context, tickCounter) -> UiScalerHud.begin(context));
+        HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR,
+            Identifier.of("uiscaler", "status_end"),
+            (context, tickCounter) -> UiScalerHud.end(context));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(literal("uiscaler")
