@@ -5,6 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 
 public final class UiScalerHud {
     private static boolean pushed = false;
+    private static int liftDepth = 0;
 
     private UiScalerHud() {}
 
@@ -29,9 +30,18 @@ public final class UiScalerHud {
         }
     }
 
-    // Chat e scoreboard agora sao tratados pela compensacao geral da HUD.
-    public static void chatBegin(DrawContext context) {}
-    public static void chatEnd(DrawContext context) {}
-    public static void scoreBegin(DrawContext context) {}
-    public static void scoreEnd(DrawContext context) {}
+    /** Sobe um elemento (nome do item, action bar) sem mudar o tamanho dele. */
+    public static void liftBegin(DrawContext context, float baseOffset) {
+        float dy = baseOffset * (UiScalerConfig.INSTANCE.hotbarScale - 1.0f);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(0.0f, -dy);
+        liftDepth++;
+    }
+
+    public static void liftEnd(DrawContext context) {
+        if (liftDepth > 0) {
+            context.getMatrices().popMatrix();
+            liftDepth--;
+        }
+    }
 }
