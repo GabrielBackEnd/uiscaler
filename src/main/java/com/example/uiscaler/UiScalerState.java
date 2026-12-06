@@ -20,6 +20,7 @@ public final class UiScalerState {
 
     public static double desiredInventoryFactor() {
         MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc == null) return 1.0;
         return isTarget(mc.currentScreen) ? UiScalerConfig.INSTANCE.inventoryScale : 1.0;
     }
 
