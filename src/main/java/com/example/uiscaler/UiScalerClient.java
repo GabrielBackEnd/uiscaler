@@ -17,24 +17,17 @@ public class UiScalerClient implements ClientModInitializer {
     public void onInitializeClient() {
         UiScalerConfig.load();
 
+        // Vida, fome, armadura e XP acompanham o tamanho da hotbar.
         HudElementRegistry.attachElementBefore(VanillaHudElements.ARMOR_BAR,
             Identifier.of("uiscaler", "status_begin"),
             (context, tickCounter) -> UiScalerHud.begin(context));
         HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR,
             Identifier.of("uiscaler", "status_end"),
             (context, tickCounter) -> UiScalerHud.end(context));
-                HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
-            Identifier.of("uiscaler", "chat_begin"),
-            (context, tickCounter) -> UiScalerHud.chatBegin(context));
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
-            Identifier.of("uiscaler", "chat_end"),
-            (context, tickCounter) -> UiScalerHud.chatEnd(context));
-        HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD,
-            Identifier.of("uiscaler", "score_begin"),
-            (context, tickCounter) -> UiScalerHud.scoreBegin(context));
-        HudElementRegistry.attachElementAfter(VanillaHudElements.SCOREBOARD,
-            Identifier.of("uiscaler", "score_end"),
-            (context, tickCounter) -> UiScalerHud.scoreEnd(context));
+
+        // Nome do item na mao e action bar sobem para nao ficarem atras das barras.
+        registerLift("ITEM_TOOLTIP", 59.0f, "tooltip");
+        registerLift("OVERLAY_MESSAGE", 68.0f, "overlay");
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(literal("uiscaler")
@@ -74,5 +67,20 @@ public class UiScalerClient implements ClientModInitializer {
                         return 1;
                     }))
             ));
+    }
+
+    /** Procura o elemento de HUD pelo nome; se nao existir nesta versao, simplesmente ignora. */
+    private static void registerLift(String fieldName, float baseOffset, String id) {
+        try {
+            Identifier target = (Identifier) VanillaHudElements.class.getField(fieldName).get(null);
+            HudElementRegistry.attachElementBefore(target,
+                Identifier.of("uiscaler", id + "_begin"),
+                (context, tickCounter) -> UiScalerHud.liftBegin(context, baseOffset));
+            HudElementRegistry.attachElementAfter(target,
+                Identifier.of("uiscaler", id + "_end"),
+                (context, tickCounter) -> UiScalerHud.liftEnd(context));
+        } catch (Throwable t) {
+            System.err.println("[uiscaler] Elemento de HUD nao encontrado: " + fieldName);
+        }
     }
 }
