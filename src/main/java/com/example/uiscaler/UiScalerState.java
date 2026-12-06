@@ -15,6 +15,13 @@ public final class UiScalerState {
     public static boolean hudOverride = false;
     public static boolean hudMatrixPushed = false;
 
+    /** Estado do ajuste de tooltip. */
+    public static int tooltipDepth = 0;
+    public static boolean tooltipApplied = false;
+    public static boolean tooltipActive = false;
+    public static int tooltipW = 0;
+    public static int tooltipH = 0;
+
     private static double lastDesired = 1.0;
 
     private UiScalerState() {}
