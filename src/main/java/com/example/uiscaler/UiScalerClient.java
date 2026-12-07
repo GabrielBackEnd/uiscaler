@@ -21,13 +21,35 @@ public class UiScalerClient implements ClientModInitializer {
     public void onInitializeClient() {
         UiScalerConfig.load();
 
-        // Vida, fome, armadura e XP acompanham o tamanho da hotbar.
+        // Vida, fome, armadura, barra de XP e numero do nivel acompanham a hotbar.
         HudElementRegistry.attachElementBefore(VanillaHudElements.ARMOR_BAR,
             Identifier.of("uiscaler", "status_begin"),
             (context, tickCounter) -> UiScalerHud.begin(context));
         HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR,
             Identifier.of("uiscaler", "status_end"),
             (context, tickCounter) -> UiScalerHud.end(context));
+        int ends = 1;
+
+        Identifier xpLevel = findElement("EXPERIENCE_LEVEL");
+        if (xpLevel != null) {
+            try {
+                HudElementRegistry.attachElementAfter(xpLevel,
+                    Identifier.of("uiscaler", "status_end_xp"),
+                    (context, tickCounter) -> UiScalerHud.end(context));
+                ends++;
+                System.out.println("[uiscaler] Numero do nivel de XP incluido no ajuste.");
+            } catch (Throwable t) {
+                System.err.println("[uiscaler] Falha ao registrar EXPERIENCE_LEVEL: " + t);
+            }
+        } else {
+            System.err.println("[uiscaler] EXPERIENCE_LEVEL nao encontrado nesta versao.");
+        }
+        UiScalerHud.expectedEnds = ends;
+
+        // Rede de seguranca: apos o chat, nada pode continuar escalado.
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
+            Identifier.of("uiscaler", "status_force_end"),
+            (context, tickCounter) -> UiScalerHud.forceEnd(context));
 
         logHudElements();
 
@@ -85,6 +107,15 @@ public class UiScalerClient implements ClientModInitializer {
             ));
     }
 
+    /** Procura um elemento de HUD pelo nome; devolve null se nao existir nesta versao. */
+    private static Identifier findElement(String fieldName) {
+        try {
+            return (Identifier) VanillaHudElements.class.getField(fieldName).get(null);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** Escreve no log os elementos de HUD disponiveis (ajuda a diagnosticar). */
     private static void logHudElements() {
         try {
@@ -97,8 +128,9 @@ public class UiScalerClient implements ClientModInitializer {
     /** Tenta cada nome na ordem; usa o primeiro que existir. Se nenhum existir, avisa no log. */
     private static void registerLift(float baseOffset, String id, String... fieldNames) {
         for (String fieldName : fieldNames) {
+            Identifier target = findElement(fieldName);
+            if (target == null) continue;
             try {
-                Identifier target = (Identifier) VanillaHudElements.class.getField(fieldName).get(null);
                 HudElementRegistry.attachElementBefore(target,
                     Identifier.of("uiscaler", id + "_begin"),
                     (context, tickCounter) -> UiScalerHud.liftBegin(context, baseOffset));
@@ -106,13 +138,10 @@ public class UiScalerClient implements ClientModInitializer {
                     Identifier.of("uiscaler", id + "_end"),
                     (context, tickCounter) -> UiScalerHud.liftEnd(context));
                 System.out.println("[uiscaler] Elevando elemento de HUD: " + fieldName);
-                return;
-            } catch (NoSuchFieldException e) {
-                // tenta o proximo nome
             } catch (Throwable t) {
                 System.err.println("[uiscaler] Falha ao registrar " + fieldName + ": " + t);
-                return;
             }
+            return;
         }
         System.err.println("[uiscaler] Nenhum elemento encontrado para: " + String.join(", ", fieldNames));
     }
