@@ -9,6 +9,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
 
@@ -25,9 +29,11 @@ public class UiScalerClient implements ClientModInitializer {
             Identifier.of("uiscaler", "status_end"),
             (context, tickCounter) -> UiScalerHud.end(context));
 
-        // Nome do item na mao e action bar sobem para nao ficarem atras das barras.
-        registerLift("ITEM_TOOLTIP", 59.0f, "tooltip");
-        registerLift("OVERLAY_MESSAGE", 68.0f, "overlay");
+        logHudElements();
+
+        // Nome do item na mao e action bar sobem para ficar acima das barras.
+        registerLift(59.0f, "heldname", "HELD_ITEM_TOOLTIP", "ITEM_TOOLTIP");
+        registerLift(68.0f, "overlay", "OVERLAY_MESSAGE");
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(literal("uiscaler")
@@ -79,18 +85,35 @@ public class UiScalerClient implements ClientModInitializer {
             ));
     }
 
-    /** Procura o elemento de HUD pelo nome; se nao existir nesta versao, simplesmente ignora. */
-    private static void registerLift(String fieldName, float baseOffset, String id) {
+    /** Escreve no log os elementos de HUD disponiveis (ajuda a diagnosticar). */
+    private static void logHudElements() {
         try {
-            Identifier target = (Identifier) VanillaHudElements.class.getField(fieldName).get(null);
-            HudElementRegistry.attachElementBefore(target,
-                Identifier.of("uiscaler", id + "_begin"),
-                (context, tickCounter) -> UiScalerHud.liftBegin(context, baseOffset));
-            HudElementRegistry.attachElementAfter(target,
-                Identifier.of("uiscaler", id + "_end"),
-                (context, tickCounter) -> UiScalerHud.liftEnd(context));
-        } catch (Throwable t) {
-            System.err.println("[uiscaler] Elemento de HUD nao encontrado: " + fieldName);
+            List<String> names = new ArrayList<>();
+            for (Field f : VanillaHudElements.class.getFields()) names.add(f.getName());
+            System.out.println("[uiscaler] Elementos de HUD disponiveis: " + names);
+        } catch (Throwable ignored) {}
+    }
+
+    /** Tenta cada nome na ordem; usa o primeiro que existir. Se nenhum existir, avisa no log. */
+    private static void registerLift(float baseOffset, String id, String... fieldNames) {
+        for (String fieldName : fieldNames) {
+            try {
+                Identifier target = (Identifier) VanillaHudElements.class.getField(fieldName).get(null);
+                HudElementRegistry.attachElementBefore(target,
+                    Identifier.of("uiscaler", id + "_begin"),
+                    (context, tickCounter) -> UiScalerHud.liftBegin(context, baseOffset));
+                HudElementRegistry.attachElementAfter(target,
+                    Identifier.of("uiscaler", id + "_end"),
+                    (context, tickCounter) -> UiScalerHud.liftEnd(context));
+                System.out.println("[uiscaler] Elevando elemento de HUD: " + fieldName);
+                return;
+            } catch (NoSuchFieldException e) {
+                // tenta o proximo nome
+            } catch (Throwable t) {
+                System.err.println("[uiscaler] Falha ao registrar " + fieldName + ": " + t);
+                return;
+            }
         }
+        System.err.println("[uiscaler] Nenhum elemento encontrado para: " + String.join(", ", fieldNames));
     }
 }
