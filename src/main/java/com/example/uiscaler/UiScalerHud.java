@@ -6,6 +6,7 @@ import net.minecraft.client.gui.DrawContext;
 public final class UiScalerHud {
     private static int depth = 0;
     private static int liftDepth = 0;
+    private static boolean crosshairPushed = false;
 
     private UiScalerHud() {}
 
@@ -52,6 +53,29 @@ public final class UiScalerHud {
         if (liftDepth > 0) {
             context.getMatrices().popMatrix();
             liftDepth--;
+        }
+    }
+
+    /** Mira: escala a partir do centro da tela. */
+    public static void crosshairBegin(DrawContext context) {
+        float s = UiScalerConfig.INSTANCE.crosshairScale;
+        if (Math.abs(s - 1.0f) < 1e-3f) return;
+
+        MinecraftClient mc = MinecraftClient.getInstance();
+        float cx = mc.getWindow().getScaledWidth() / 2.0f;
+        float cy = mc.getWindow().getScaledHeight() / 2.0f;
+
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(cx, cy);
+        context.getMatrices().scale(s, s);
+        context.getMatrices().translate(-cx, -cy);
+        crosshairPushed = true;
+    }
+
+    public static void crosshairEnd(DrawContext context) {
+        if (crosshairPushed) {
+            context.getMatrices().popMatrix();
+            crosshairPushed = false;
         }
     }
 }
