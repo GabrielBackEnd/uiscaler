@@ -3,26 +3,42 @@ package com.example.uiscaler.mixin;
 import com.example.uiscaler.UiScalerState;
 import net.minecraft.client.util.Window;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Window.class)
 public abstract class WindowMixin {
-    @Inject(method = "calculateScaleFactor", at = @At("RETURN"), cancellable = true, require = 0)
-    private void uiscaler$applyInventoryScale(int guiScale, boolean forceUnicodeFont, CallbackInfoReturnable<Integer> cir) {
-        int base = cir.getReturnValue();
+    @Shadow private int framebufferWidth;
+    @Shadow private int framebufferHeight;
+    @Shadow private int scaledWidth;
+    @Shadow private int scaledHeight;
+    @Shadow private int scaleFactor;
+
+    /**
+     * Escala continua: depois que o Minecraft define a escala inteira, trocamos o tamanho logico
+     * da tela por um valor fracionario. Renderizacao e mouse usam esse mesmo tamanho.
+     */
+    @Inject(method = "setScaleFactor", at = @At("RETURN"), require = 0)
+    private void uiscaler$fractionalScale(int base, CallbackInfo ci) {
         UiScalerState.baseScale = base;
         double k = UiScalerState.desiredInventoryFactor();
-        if (k == 1.0 || base <= 0) {
+        if (k == 1.0 || base <= 0 || this.framebufferWidth <= 0 || this.framebufferHeight <= 0) {
             UiScalerState.appliedRatio = 1.0;
             return;
         }
-        int result = (int) Math.round(base * k);
-        int max = Math.max(base, ((Window) (Object) this).getFramebufferHeight() / 190);
-        result = Math.max(1, Math.min(result, max));
-        UiScalerState.appliedRatio = (double) result / base;
-        cir.setReturnValue(result);
+
+        double effective = base * k;
+        // Garante que a tela do inventario (~190px de altura) ainda caiba na janela.
+        double max = Math.max(base, this.framebufferHeight / 190.0);
+        effective = Math.max(1.0, Math.min(effective, max));
+
+        UiScalerState.appliedRatio = effective / base;
+        this.scaledWidth = (int) Math.ceil(this.framebufferWidth / effective);
+        this.scaledHeight = (int) Math.ceil(this.framebufferHeight / effective);
+        this.scaleFactor = Math.max(1, (int) Math.round(effective));
     }
 
     @Inject(method = "getScaledWidth", at = @At("RETURN"), cancellable = true, require = 0)
