@@ -99,6 +99,16 @@ public class UiScalerClient implements ClientModInitializer {
                             ctx.getSource().sendFeedback(Text.literal("Inventario: " + v + "x"));
                             return 1;
                         })))
+                .then(literal("smooth")
+                    .then(argument("ativo", BoolArgumentType.bool())
+                        .executes(ctx -> {
+                            boolean b = BoolArgumentType.getBool(ctx, "ativo");
+                            UiScalerConfig.INSTANCE.smoothInventory = b;
+                            UiScalerConfig.save();
+                            ctx.getSource().sendFeedback(Text.literal(
+                                "Escala continua do inventario: " + b + " (vale na proxima vez que abrir)"));
+                            return 1;
+                        })))
                 .then(literal("tooltip")
                     .then(argument("valor", FloatArgumentType.floatArg(0.25f, 2.0f))
                         .executes(ctx -> {
