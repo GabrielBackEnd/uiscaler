@@ -19,6 +19,8 @@ public class UiScalerConfig {
     public float inventoryScale = 1.0f;
     /** Tamanho dos tooltips dentro dos menus ampliados (1.0 = igual ao menu, menor = encolhe). */
     public float tooltipScale = 1.0f;
+    /** Tamanho da mira (1.0 = normal). */
+    public float crosshairScale = 1.0f;
     /** Se true, baus, fornalhas etc. tambem usam inventoryScale. */
     public boolean affectAllContainers = false;
 
@@ -34,6 +36,7 @@ public class UiScalerConfig {
         INSTANCE.hotbarScale = clamp(INSTANCE.hotbarScale);
         INSTANCE.inventoryScale = clamp(INSTANCE.inventoryScale);
         if (INSTANCE.tooltipScale < 0.25f || INSTANCE.tooltipScale > 2.0f) INSTANCE.tooltipScale = 1.0f;
+        if (INSTANCE.crosshairScale < 0.25f || INSTANCE.crosshairScale > 4.0f) INSTANCE.crosshairScale = 1.0f;
         save();
     }
 
