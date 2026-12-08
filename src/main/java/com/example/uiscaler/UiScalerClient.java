@@ -21,22 +21,24 @@ public class UiScalerClient implements ClientModInitializer {
     public void onInitializeClient() {
         UiScalerConfig.load();
 
-        // Vida, fome, armadura, barra de XP e numero do nivel acompanham a hotbar.
+        // Vida, fome, armadura e barra de XP acompanham o tamanho da hotbar.
         HudElementRegistry.attachElementBefore(VanillaHudElements.ARMOR_BAR,
             Identifier.of("uiscaler", "status_begin"),
             (context, tickCounter) -> UiScalerHud.begin(context));
         HudElementRegistry.attachElementAfter(VanillaHudElements.INFO_BAR,
             Identifier.of("uiscaler", "status_end"),
             (context, tickCounter) -> UiScalerHud.end(context));
-        int ends = 1;
 
+        // Numero do nivel de XP: escopo proprio, independente da ordem em que e desenhado.
         Identifier xpLevel = findElement("EXPERIENCE_LEVEL");
         if (xpLevel != null) {
             try {
+                HudElementRegistry.attachElementBefore(xpLevel,
+                    Identifier.of("uiscaler", "xp_begin"),
+                    (context, tickCounter) -> UiScalerHud.begin(context));
                 HudElementRegistry.attachElementAfter(xpLevel,
-                    Identifier.of("uiscaler", "status_end_xp"),
+                    Identifier.of("uiscaler", "xp_end"),
                     (context, tickCounter) -> UiScalerHud.end(context));
-                ends++;
                 System.out.println("[uiscaler] Numero do nivel de XP incluido no ajuste.");
             } catch (Throwable t) {
                 System.err.println("[uiscaler] Falha ao registrar EXPERIENCE_LEVEL: " + t);
@@ -44,11 +46,13 @@ public class UiScalerClient implements ClientModInitializer {
         } else {
             System.err.println("[uiscaler] EXPERIENCE_LEVEL nao encontrado nesta versao.");
         }
-        UiScalerHud.expectedEnds = ends;
 
-        // Rede de seguranca: apos o chat, nada pode continuar escalado.
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT,
-            Identifier.of("uiscaler", "status_force_end"),
+        // Trava de seguranca: scoreboard e chat nunca podem ficar escalados.
+        HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD,
+            Identifier.of("uiscaler", "safety_score"),
+            (context, tickCounter) -> UiScalerHud.forceEnd(context));
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+            Identifier.of("uiscaler", "safety_chat"),
             (context, tickCounter) -> UiScalerHud.forceEnd(context));
 
         logHudElements();
