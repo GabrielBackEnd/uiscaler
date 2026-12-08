@@ -47,6 +47,24 @@ public class UiScalerClient implements ClientModInitializer {
             System.err.println("[uiscaler] EXPERIENCE_LEVEL nao encontrado nesta versao.");
         }
 
+        // Mira: escala propria a partir do centro da tela.
+        Identifier crosshair = findElement("CROSSHAIR");
+        if (crosshair != null) {
+            try {
+                HudElementRegistry.attachElementBefore(crosshair,
+                    Identifier.of("uiscaler", "crosshair_begin"),
+                    (context, tickCounter) -> UiScalerHud.crosshairBegin(context));
+                HudElementRegistry.attachElementAfter(crosshair,
+                    Identifier.of("uiscaler", "crosshair_end"),
+                    (context, tickCounter) -> UiScalerHud.crosshairEnd(context));
+                System.out.println("[uiscaler] Mira registrada.");
+            } catch (Throwable t) {
+                System.err.println("[uiscaler] Falha ao registrar CROSSHAIR: " + t);
+            }
+        } else {
+            System.err.println("[uiscaler] CROSSHAIR nao encontrado nesta versao.");
+        }
+
         // Trava de seguranca: scoreboard e chat nunca podem ficar escalados.
         HudElementRegistry.attachElementBefore(VanillaHudElements.SCOREBOARD,
             Identifier.of("uiscaler", "safety_score"),
@@ -90,6 +108,15 @@ public class UiScalerClient implements ClientModInitializer {
                             ctx.getSource().sendFeedback(Text.literal("Tooltip nos menus: " + v + "x"));
                             return 1;
                         })))
+                .then(literal("crosshair")
+                    .then(argument("valor", FloatArgumentType.floatArg(0.25f, 4.0f))
+                        .executes(ctx -> {
+                            float v = FloatArgumentType.getFloat(ctx, "valor");
+                            UiScalerConfig.INSTANCE.crosshairScale = v;
+                            UiScalerConfig.save();
+                            ctx.getSource().sendFeedback(Text.literal("Mira: " + v + "x"));
+                            return 1;
+                        })))
                 .then(literal("allcontainers")
                     .then(argument("ativo", BoolArgumentType.bool())
                         .executes(ctx -> {
@@ -104,6 +131,7 @@ public class UiScalerClient implements ClientModInitializer {
                         UiScalerConfig.INSTANCE.hotbarScale = 1.0f;
                         UiScalerConfig.INSTANCE.inventoryScale = 1.0f;
                         UiScalerConfig.INSTANCE.tooltipScale = 1.0f;
+                        UiScalerConfig.INSTANCE.crosshairScale = 1.0f;
                         UiScalerConfig.save();
                         ctx.getSource().sendFeedback(Text.literal("Tamanhos resetados."));
                         return 1;
