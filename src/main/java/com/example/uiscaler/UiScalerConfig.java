@@ -23,6 +23,8 @@ public class UiScalerConfig {
     public float crosshairScale = 1.0f;
     /** Se true, baus, fornalhas etc. tambem usam inventoryScale. */
     public boolean affectAllContainers = false;
+    /** Se true, a escala do inventario e continua (1.1, 1.2...). Se false, so valores inteiros. */
+    public boolean smoothInventory = true;
 
     public static void load() {
         try {
