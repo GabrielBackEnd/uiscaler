@@ -19,26 +19,41 @@ public abstract class DrawContextMixin {
         UiScalerState.tooltipApplied = false;
 
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc == null || mc.getWindow() == null) return;
+        if (mc == null || mc.getWindow() == null || !UiScalerState.isTarget(mc.currentScreen)) return;
 
         float t = UiScalerConfig.INSTANCE.tooltipScale;
-        if (Math.abs(t - 1.0f) < 1e-3f || !UiScalerState.isTarget(mc.currentScreen)) return;
+        float f = (float) UiScalerState.residual;
+        boolean residual = Math.abs(f - 1.0f) > 1e-4f && !UiScalerState.residualActive;
+        boolean tip = Math.abs(t - 1.0f) > 1e-3f;
+        if (!residual && !tip) return;
 
         Window w = mc.getWindow();
         int sw = w.getScaledWidth();
         int sh = w.getScaledHeight();
+        float cx = sw / 2.0f;
+        float cy = sh / 2.0f;
         float mx = (float) (mc.mouse.getX() * sw / (double) w.getWidth());
         float my = (float) (mc.mouse.getY() * sh / (double) w.getHeight());
+        if (Math.abs(f - 1.0f) > 1e-4f) {
+            mx = cx + (mx - cx) / f;
+            my = cy + (my - cy) / f;
+        }
 
         DrawContext self = (DrawContext) (Object) this;
         self.getMatrices().pushMatrix();
-        self.getMatrices().translate(mx, my);
-        self.getMatrices().scale(t, t);
-        self.getMatrices().translate(-mx, -my);
-
-        UiScalerState.tooltipW = (int) Math.ceil((sw - mx * (1.0f - t)) / t);
-        UiScalerState.tooltipH = (int) Math.ceil((sh - my * (1.0f - t)) / t);
-        UiScalerState.tooltipActive = true;
+        if (residual) {
+            self.getMatrices().translate(cx, cy);
+            self.getMatrices().scale(f, f);
+            self.getMatrices().translate(-cx, -cy);
+        }
+        if (tip) {
+            self.getMatrices().translate(mx, my);
+            self.getMatrices().scale(t, t);
+            self.getMatrices().translate(-mx, -my);
+            UiScalerState.tooltipW = (int) Math.ceil((sw - mx * (1.0f - t)) / t);
+            UiScalerState.tooltipH = (int) Math.ceil((sh - my * (1.0f - t)) / t);
+            UiScalerState.tooltipActive = true;
+        }
         UiScalerState.tooltipApplied = true;
     }
 
