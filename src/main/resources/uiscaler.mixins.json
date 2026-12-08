@@ -7,7 +7,9 @@
     "MinecraftClientMixin",
     "InGameHudMixin",
     "ToastManagerMixin",
-    "DrawContextMixin"
+    "DrawContextMixin",
+    "HandledScreenMixin",
+    "MouseMixin"
   ],
   "injectors": {
     "defaultRequire": 0
