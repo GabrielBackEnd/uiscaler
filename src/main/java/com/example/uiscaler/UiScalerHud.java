@@ -4,47 +4,39 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 
 public final class UiScalerHud {
-    private static boolean pushed = false;
-    private static int pendingEnds = 0;
+    private static int depth = 0;
     private static int liftDepth = 0;
-
-    /** Quantos elementos de "fim" precisam passar antes de desfazer a escala das barras. */
-    public static int expectedEnds = 1;
 
     private UiScalerHud() {}
 
-    /** Antes da armadura/vida/fome/XP: escala essas barras pelo mesmo fator da hotbar. */
+    /** Abre um "escopo" de escala da hotbar. So aplica a matriz no primeiro escopo aberto. */
     public static void begin(DrawContext context) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        float s = UiScalerConfig.INSTANCE.hotbarScale;
-        float cx = mc.getWindow().getScaledWidth() / 2.0f;
-        float by = mc.getWindow().getScaledHeight();
+        if (depth++ == 0) {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            float s = UiScalerConfig.INSTANCE.hotbarScale;
+            float cx = mc.getWindow().getScaledWidth() / 2.0f;
+            float by = mc.getWindow().getScaledHeight();
 
-        context.getMatrices().pushMatrix();
-        context.getMatrices().translate(cx, by);
-        context.getMatrices().scale(s, s);
-        context.getMatrices().translate(-cx, -by);
-        pushed = true;
-        pendingEnds = expectedEnds;
-    }
-
-    /** Chamado depois de cada elemento do grupo; desfaz a escala quando o ultimo termina. */
-    public static void end(DrawContext context) {
-        if (!pushed) return;
-        pendingEnds--;
-        if (pendingEnds <= 0) {
-            context.getMatrices().popMatrix();
-            pushed = false;
-            pendingEnds = 0;
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(cx, by);
+            context.getMatrices().scale(s, s);
+            context.getMatrices().translate(-cx, -by);
         }
     }
 
-    /** Rede de seguranca: garante que a escala nunca fique "presa". */
-    public static void forceEnd(DrawContext context) {
-        if (pushed) {
+    /** Fecha um escopo. A matriz so e desfeita quando o ultimo escopo fecha. */
+    public static void end(DrawContext context) {
+        if (depth <= 0) return;
+        if (--depth == 0) {
             context.getMatrices().popMatrix();
-            pushed = false;
-            pendingEnds = 0;
+        }
+    }
+
+    /** Trava de seguranca: nada alem das barras pode ficar escalado. */
+    public static void forceEnd(DrawContext context) {
+        if (depth > 0) {
+            depth = 0;
+            context.getMatrices().popMatrix();
         }
     }
 
