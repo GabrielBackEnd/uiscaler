@@ -7,8 +7,13 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 
 public final class UiScalerState {
-    /** Razao realmente aplicada ao fator de escala da GUI (depois de limites). */
+    /** Razao inteira realmente aplicada ao fator de escala da GUI (depois de limites). */
     public static double appliedRatio = 1.0;
+    /** Zoom extra (>= 1) aplicado so ao desenho do inventario para completar a escala fracionaria. */
+    public static double residual = 1.0;
+    public static boolean residualActive = false;
+    public static int residualDepth = 0;
+
     /** Escala normal (sem o ajuste do inventario). */
     public static int baseScale = 1;
     /** True enquanto a HUD esta sendo desenhada com a compensacao ativa. */
