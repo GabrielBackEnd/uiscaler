@@ -23,28 +23,20 @@ public abstract class DrawContextMixin {
 
         float t = UiScalerConfig.INSTANCE.tooltipScale;
         float f = (float) UiScalerState.residual;
-        boolean residual = Math.abs(f - 1.0f) > 1e-4f && !UiScalerState.residualActive;
+        boolean needResidual = Math.abs(f - 1.0f) > 1e-4f && !UiScalerState.residualActive;
         boolean tip = Math.abs(t - 1.0f) > 1e-3f;
-        if (!residual && !tip) return;
+        if (!needResidual && !tip) return;
 
         Window w = mc.getWindow();
         int sw = w.getScaledWidth();
         int sh = w.getScaledHeight();
-        float cx = sw / 2.0f;
-        float cy = sh / 2.0f;
         float mx = (float) (mc.mouse.getX() * sw / (double) w.getWidth());
         float my = (float) (mc.mouse.getY() * sh / (double) w.getHeight());
-        if (Math.abs(f - 1.0f) > 1e-4f) {
-            mx = cx + (mx - cx) / f;
-            my = cy + (my - cy) / f;
-        }
 
         DrawContext self = (DrawContext) (Object) this;
         self.getMatrices().pushMatrix();
-        if (residual) {
-            self.getMatrices().translate(cx, cy);
+        if (needResidual) {
             self.getMatrices().scale(f, f);
-            self.getMatrices().translate(-cx, -cy);
         }
         if (tip) {
             self.getMatrices().translate(mx, my);
