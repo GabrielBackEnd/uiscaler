@@ -9,7 +9,7 @@
     "ToastManagerMixin",
     "DrawContextMixin",
     "HandledScreenMixin",
-    "MouseMixin"
+    "ScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 0
