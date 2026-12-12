@@ -78,4 +78,28 @@ public final class UiScalerHud {
             crosshairPushed = false;
         }
     }
+
+    /**
+     * Compensacao da tela de inventario: o Minecraft desenha com a escala inteira N, mas o tamanho
+     * logico da tela segue a escala fracionaria. Este zoom (efetiva / N) concilia os dois.
+     * Usa contagem de profundidade para aplicar uma unica vez, mesmo com chamadas aninhadas.
+     */
+    public static void residualBegin(DrawContext context) {
+        double f = UiScalerState.residual;
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (Math.abs(f - 1.0) < 1e-4 || mc == null || !UiScalerState.isTarget(mc.currentScreen)) return;
+        if (UiScalerState.residualDepth++ > 0) return;
+
+        context.getMatrices().pushMatrix();
+        context.getMatrices().scale((float) f, (float) f);
+        UiScalerState.residualActive = true;
+    }
+
+    public static void residualEnd(DrawContext context) {
+        if (UiScalerState.residualDepth <= 0) return;
+        if (--UiScalerState.residualDepth == 0 && UiScalerState.residualActive) {
+            context.getMatrices().popMatrix();
+            UiScalerState.residualActive = false;
+        }
+    }
 }
