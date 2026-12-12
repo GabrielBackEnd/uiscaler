@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "com.example.uiscaler.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "WindowMixin",
+    "MinecraftClientMixin",
+    "InGameHudMixin",
+    "ToastManagerMixin",
+    "DrawContextMixin",
+    "HandledScreenMixin",
+    "ScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
